@@ -1,6 +1,5 @@
 package com.example.product_management.service;
 
-import com.example.product_management.model.User;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
@@ -11,14 +10,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.List;
 import java.util.Map;
 
 @Service
 public class ChatServiceImpl {
 
     private final RestTemplate restTemplate;
-    private final UserService userService;
     private final PromptValidationService promptValidationService;
 
     @Value("${spring.ai.ollama.base-url:http://localhost:11434}")
@@ -30,30 +27,23 @@ public class ChatServiceImpl {
     @Value("${spring.ai.ollama.chat.options.temperature:0.7}")
     private double temperature;
 
-    public ChatServiceImpl(RestTemplate restTemplate, UserService userService, PromptValidationService promptValidationService) {
+    public ChatServiceImpl(RestTemplate restTemplate, PromptValidationService promptValidationService) {
         this.restTemplate = restTemplate;
-        this.userService = userService;
         this.promptValidationService = promptValidationService;
     }
 
     public String askAi(String message) {
         promptValidationService.validate(message);
 
-
         try {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
 
-            List<User> users = userService.getAllUsers();
-            StringBuilder context = new StringBuilder("Here is the current list of users in the database:\n");
-            for (User u : users) {
-                context.append(String.format("- ID: %d, Name: %s, Email: %s, Age: %d\n", u.getId(), u.getName(), u.getEmail(), u.getAge()));
-            }
-            context.append("\nUser question: ").append(message).append("\nPlease answer the user's question concisely based on the user list provided above.");
+            String context = "User question: " + message + "\nPlease answer the user's question concisely.";
 
             Map<String, Object> body = Map.of(
                     "model", model,
-                    "prompt", context.toString(),
+                    "prompt", context,
                     "stream", false,
                     "options", Map.of("temperature", temperature)
             );
