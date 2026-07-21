@@ -14,7 +14,7 @@ function App() {
     setChatLoading(true);
 
     try {
-      const response = await axios.post("http://localhost:9090/api/chat", { message });
+      const response = await axios.post("http://localhost:9059/api/chat", { message });
       setChatMessages((current) => [...current, { type: "ai", message: response.data.reply }]);
     } catch (error) {
       const errorMsg = error.response?.data?.message || "Sorry, I couldn't reach the chatbot service right now.";
